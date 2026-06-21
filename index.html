@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI診断テスト</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:   #ff7eb3;
+    --purple: #a78bfa;
+    --blue:   #60a5fa;
+    --mint:   #34d399;
+    --bg:     #fff5f9;
+    --card:   #ffffff;
+    --text:   #3b2f4a;
+    --muted:  #a78faa;
+    --primary: #d946a8;
+    --primary-dark: #b5368d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    padding: 28px 12px 48px;
+    min-height: 100vh;
+  }
+  .container { width: 100%; max-width: 600px; }
+
+  /* ─── header ─── */
+  header { text-align: center; margin-bottom: 20px; }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 900;
+    margin: 0 0 6px;
+    background: linear-gradient(135deg, var(--pink) 0%, var(--purple) 60%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  /* ─── card ─── */
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 8px 32px rgba(167,139,250,0.12), 0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom: 16px;
+    border: 1.5px solid rgba(215,70,168,0.08);
+  }
+
+  /* ─── progress ─── */
+  .progress-wrap {
+    background: #f3e8ff;
+    border-radius: 999px;
+    height: 7px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    width: 0%;
+    transition: width 0.35s cubic-bezier(.4,0,.2,1);
+    border-radius: 999px;
+  }
+  .progress-label {
+    text-align: right;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  /* ─── question ─── */
+  .question-text {
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.65;
+    margin-bottom: 20px;
+    min-height: 3.3em;
+    color: var(--text);
+  }
+
+  /* ─── options ─── */
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .option-btn {
+    border: 2px solid #ede9f7;
+    background: #fdf8ff;
+    border-radius: 14px;
+    padding: 13px 18px;
+    font-size: 0.93rem;
+    font-family: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    color: var(--text);
+    position: relative;
+  }
+  .option-btn:hover {
+    border-color: var(--purple);
+    background: #f5f0ff;
+    transform: translateX(3px);
+  }
+  .option-btn:active { transform: scale(0.98); }
+
+  /* ─── start screen ─── */
+  .start-screen { text-align: center; padding: 8px 0; }
+  .start-emoji { font-size: 3rem; margin-bottom: 12px; }
+  .start-screen .catch {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .start-screen .sub {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 6px;
+  }
+  .start-tags {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 14px 0 22px;
+  }
+  .tag {
+    background: linear-gradient(135deg, #fce7f3, #ede9fe);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    padding: 5px 14px;
+  }
+  .start-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 15px 44px;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: #fff;
+    font-size: 1.05rem;
+    font-family: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(215,70,168,0.3);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    letter-spacing: 0.04em;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(215,70,168,0.36); }
+  .start-btn:active { transform: scale(0.97); }
+
+  /* ─── result ─── */
+  .result-type { text-align: center; margin-bottom: 4px; }
+  .result-emoji { font-size: 2.4rem; margin-bottom: 6px; }
+  .result-type .code {
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, var(--pink), var(--purple), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+  .result-type .nickname {
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-top: 8px;
+    font-weight: 700;
+  }
+  .result-desc { margin-top: 20px; line-height: 1.85; font-size: 0.93rem; }
+  .result-desc h3 {
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin: 20px 0 8px;
+    background: linear-gradient(135deg,#fce7f3,#ede9fe);
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+  }
+  .bars { margin-top: 20px; }
+  .bar-row { margin-bottom: 14px; }
+  .bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .bar-labels span.active { color: var(--text); }
+  .bar-track {
+    background: #f3e8ff;
+    border-radius: 999px;
+    height: 9px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+  .restart-btn {
+    display: block;
+    margin: 24px auto 0;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 36px;
+    background: linear-gradient(135deg, var(--mint), #059669);
+    color: #fff;
+    font-size: 0.95rem;
+    font-family: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(52,211,153,0.3);
+    letter-spacing: 0.04em;
+    transition: transform 0.12s ease;
+  }
+  .restart-btn:hover { transform: translateY(-2px); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-badge">✨ サクッとわかる性格診断</div>
+    <h1>MBTI診断</h1>
+    <p>あなたはどのタイプ？気軽にチェックしてみよう</p>
+  </header>
+
+  <div class="card" id="start-card">
+    <div class="start-screen">
+      <div class="start-emoji">🔮</div>
+      <div class="catch">MBTIをサクッと調べる！</div>
+      <p class="sub">
+        選択肢をタップするだけでOK！<br>
+        質問は毎回ランダムに出題されます
+      </p>
+      <div class="start-tags">
+        <span class="tag">⚡ 全40問</span>
+        <span class="tag">🎯 16タイプ判定</span>
+        <span class="tag">🔄 毎回違う問題</span>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">はじめる →</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="quiz-card">
+    <div class="progress-label" id="progress-label">質問 1 / 40</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div class="card hidden" id="result-card">
+    <div class="result-type">
+      <div class="result-emoji">🌟</div>
+      <div class="code" id="result-code"></div>
+      <div class="nickname" id="result-nickname"></div>
+    </div>
+    <div class="bars" id="result-bars"></div>
+    <div class="result-desc" id="result-desc"></div>
+    <button class="restart-btn" onclick="restartQuiz()">もう一度診断する</button>
+  </div>
+</div>
+
+<script>
+// 質問プール: 各方向ごとに10問を用意し、診断のたびに5問ずつランダムに出題する
+const questionPool = [
+  // E vs I
+  { text: "飲み会で気づいたら、知らない人のテーブルでも盛り上がっている", axis: "EI", dir: "E" },
+  { text: "テンションが上がると、独り言が「実況中継」になる", axis: "EI", dir: "E" },
+  { text: "「今から遊べる人〜?」の誘いに、つい即レスしてしまう", axis: "EI", dir: "E" },
+  { text: "場が静かになると、つい誰かに話しかけて空気を埋めたくなる", axis: "EI", dir: "E" },
+  { text: "自分の考えは、誰かに話しているうちにまとまっていく", axis: "EI", dir: "E" },
+  { text: "旅行先では、現地の人に話しかけてみたくなる", axis: "EI", dir: "E" },
+  { text: "グループの中では、自然と進行役を買って出ることが多い", axis: "EI", dir: "E" },
+  { text: "一人カラオケより、みんなでワイワイ歌う方が好きだ", axis: "EI", dir: "E" },
+  { text: "新しい環境に入っても、わりとすぐに馴染める", axis: "EI", dir: "E" },
+  { text: "楽しいことがあると、すぐ誰かに話したくなる", axis: "EI", dir: "E" },
+  { text: "楽しかった予定の後ほど、一人になるとどっと疲れが出る", axis: "EI", dir: "I" },
+  { text: "グループLINEの返信は、つい後回しにしがちだ", axis: "EI", dir: "I" },
+  { text: "発言する前に、頭の中で何度もリハーサルしてしまう", axis: "EI", dir: "I" },
+  { text: "知らない人だらけの飲み会では、できれば隅の席を確保したい", axis: "EI", dir: "I" },
+  { text: "休日の予定が「特になし」だと、逆にホッとする", axis: "EI", dir: "I" },
+  { text: "大勢の前で発表するより、文章で伝える方が気が楽だ", axis: "EI", dir: "I" },
+  { text: "カフェでは、にぎやかな店内より静かな奥の席を選びがちだ", axis: "EI", dir: "I" },
+  { text: "誰かと長時間一緒にいると、そろそろ一人になりたくなる", axis: "EI", dir: "I" },
+  { text: "自分のことを話すより、人の話を聞いている方が落ち着く", axis: "EI", dir: "I" },
+  { text: "急に話しかけられると、とっさに言葉が出てこないことがある", axis: "EI", dir: "I" },
+
+  // S vs N
+  { text: "レシピ通りに作らないと、なんとなく不安になる", axis: "SN", dir: "S" },
+  { text: "話を聞くときは「で、結局どういうこと?」と結論から知りたい", axis: "SN", dir: "S" },
+  { text: "新しいことを始めるときは、まず実績のあるやり方を試したい", axis: "SN", dir: "S" },
+  { text: "説明書やマニュアルは、使う前にちゃんと読むタイプだ", axis: "SN", dir: "S" },
+  { text: "「百聞は一見にしかず」、実際に見たものしか信じない", axis: "SN", dir: "S" },
+  { text: "「とりあえずやってみよう」より「まず手順を確認しよう」が先にくる", axis: "SN", dir: "S" },
+  { text: "旅行の計画を立てるとき、現地の口コミやレビューを細かくチェックする", axis: "SN", dir: "S" },
+  { text: "抽象的な例え話より、具体的な数字や事例で説明されると理解しやすい", axis: "SN", dir: "S" },
+  { text: "「昔からこうだから」というやり方には、それなりの安心感がある", axis: "SN", dir: "S" },
+  { text: "目の前のタスクをひとつずつ片付けていくのが性に合っている", axis: "SN", dir: "S" },
+  { text: "雲の形や壁のシミを見て、つい何かに見立ててしまう", axis: "SN", dir: "N" },
+  { text: "「もしも〜だったら」という妄想話が好きだ", axis: "SN", dir: "N" },
+  { text: "会話の途中で、ふと全然関係ない話を思いついて口にしてしまう", axis: "SN", dir: "N" },
+  { text: "流行る前のものに、なぜか先に興味を持っていることが多い", axis: "SN", dir: "N" },
+  { text: "バラバラの情報がふと繋がって「あ、そういうことか!」となる瞬間が好き", axis: "SN", dir: "N" },
+  { text: "同じ話でも、人によって全然違う意味に解釈してしまうことがある", axis: "SN", dir: "N" },
+  { text: "「これって応用すれば他のことにも使えそう」とつい考えてしまう", axis: "SN", dir: "N" },
+  { text: "目の前のことより、その先にある可能性についてつい考えてしまう", axis: "SN", dir: "N" },
+  { text: "既存のルールより「もっと良いやり方」を思いつくとワクワクする", axis: "SN", dir: "N" },
+  { text: "映画や小説の伏線や隠れた意味を考察するのが好きだ", axis: "SN", dir: "N" },
+
+  // T vs F
+  { text: "友達の相談に乗っていると、つい解決策を提案してしまう", axis: "TF", dir: "T" },
+  { text: "映画やドラマで「いや、それはないでしょ」というツッコミが止まらない", axis: "TF", dir: "T" },
+  { text: "ケンカの仲裁では、まず「どっちが正しいか」をはっきりさせたい", axis: "TF", dir: "T" },
+  { text: "「なんでそうなるの?」と理由を聞かれると、つい喜んで説明してしまう", axis: "TF", dir: "T" },
+  { text: "ミスを指摘されても、内容が正しければ案外すんなり受け入れられる", axis: "TF", dir: "T" },
+  { text: "物事を決めるときは、メリット・デメリットを並べて比較したくなる", axis: "TF", dir: "T" },
+  { text: "感情的になっている人より、冷静に話せる人の方が話しやすい", axis: "TF", dir: "T" },
+  { text: "「みんなそう言ってるから」より「データ的にはどうなのか」が気になる", axis: "TF", dir: "T" },
+  { text: "友達同士のもめ事も、つい第三者目線で分析してしまう", axis: "TF", dir: "T" },
+  { text: "ルールや手順におかしな点があると、つい指摘したくなる", axis: "TF", dir: "T" },
+  { text: "友達が落ち込んでいると、自分までなんだか悲しくなる", axis: "TF", dir: "F" },
+  { text: "グループ内で意見が割れると、空気がピリッとするのが気になって仕方ない", axis: "TF", dir: "F" },
+  { text: "映画やドラマに簡単に感情移入して、すぐ泣いてしまう", axis: "TF", dir: "F" },
+  { text: "「正しいかどうか」より「気まずくならないか」の方が気になる", axis: "TF", dir: "F" },
+  { text: "誰かに褒められると、その日一日ずっと機嫌がいい", axis: "TF", dir: "F" },
+  { text: "正論よりも、相手の気持ちを考えた言い方を選びたくなる", axis: "TF", dir: "F" },
+  { text: "誰かと喧嘩した後は、内容よりも「仲直りできるか」が一番気になる", axis: "TF", dir: "F" },
+  { text: "みんなが笑顔でいられるなら、多少自分が我慢してもいいと思う", axis: "TF", dir: "F" },
+  { text: "「ありがとう」と言われると、それだけでその日が報われた気がする", axis: "TF", dir: "F" },
+  { text: "ニュースで困っている人を見ると、自分にできることはないか考えてしまう", axis: "TF", dir: "F" },
+
+  // J vs P
+  { text: "旅行のしおりを作りたくなる(誰も読まなくても)", axis: "JP", dir: "J" },
+  { text: "やることリストの項目を消していく快感がたまらない", axis: "JP", dir: "J" },
+  { text: "部屋が散らかっていると、なんだか他のことに集中できない", axis: "JP", dir: "J" },
+  { text: "急に予定を変更されると、頭の中が一瞬フリーズする", axis: "JP", dir: "J" },
+  { text: "「とりあえず保留」が苦手で、すぐ白黒つけたくなる", axis: "JP", dir: "J" },
+  { text: "提出物や宿題は、締め切りよりかなり前に終わらせたい", axis: "JP", dir: "J" },
+  { text: "物の置き場所が決まっていないと、なんとなく落ち着かない", axis: "JP", dir: "J" },
+  { text: "旅行や買い物の前には、必ず予算や持ち物リストを確認する", axis: "JP", dir: "J" },
+  { text: "「決まったことは決まったこと」として、あまり覆したくない", axis: "JP", dir: "J" },
+  { text: "一日のスケジュールがある程度決まっていると安心する", axis: "JP", dir: "J" },
+  { text: "旅行は「計画半分、現地のノリ半分」くらいがちょうどいい", axis: "JP", dir: "P" },
+  { text: "締め切り前の追い込みで、いつも以上の集中力を発揮する", axis: "JP", dir: "P" },
+  { text: "「やっぱりこっちにする」で予定を変えるのは日常茶飯事だ", axis: "JP", dir: "P" },
+  { text: "やることリストを作っても、結局思いついた順にやってしまう", axis: "JP", dir: "P" },
+  { text: "予定が崩れても「まあ、そんな日もある」で済ませられる", axis: "JP", dir: "P" },
+  { text: "持ち物の準備は、出発直前にバタバタ始めることが多い", axis: "JP", dir: "P" },
+  { text: "「とりあえず始めてみて、後で考えよう」という進め方が好きだ", axis: "JP", dir: "P" },
+  { text: "一つのことをじっくりより、いろいろなことを並行して進めたい", axis: "JP", dir: "P" },
+  { text: "ルールや手順は、状況に応じて変えてもいいと思う", axis: "JP", dir: "P" },
+  { text: "予定を細かく決めすぎると、逆にやる気がなくなる", axis: "JP", dir: "P" },
+];
+
+const QUESTIONS_PER_DIR = 5;
+let questions = [];
+
+function shuffle(array) {
+  const arr = array.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildQuestions() {
+  const dirs = ["E", "I", "S", "N", "T", "F", "J", "P"];
+  let picked = [];
+  dirs.forEach(dir => {
+    const pool = questionPool.filter(q => q.dir === dir);
+    picked = picked.concat(shuffle(pool).slice(0, QUESTIONS_PER_DIR));
+  });
+  return shuffle(picked);
+}
+
+const choices = [
+  { label: "ぜんぜん違う", value: 1 },
+  { label: "あんまり当てはまらないかも", value: 2 },
+  { label: "どちらとも言えない", value: 3 },
+  { label: "わかる、ちょっとある", value: 4 },
+  { label: "それ完全に自分のこと", value: 5 },
+];
+
+const typeInfo = {
+  ISTJ: { nickname: "管理者 - 真面目で責任感の強い実務家", desc: "事実に基づき着実に物事を進める、責任感と几帳面さを兼ね備えたタイプです。約束やルールを守ることを重視し、組織の中で安定した働きを発揮します。一方で、急な変化や予定外の出来事には少しストレスを感じやすい面もあります。" },
+  ISFJ: { nickname: "擁護者 - 献身的で思いやりのある守護者", desc: "周囲の人をそっと支えることに喜びを感じる、温かく実直なタイプです。細やかな気配りと高い責任感を持ち、信頼される存在になります。自分のことより他人を優先しがちなので、たまには自分を労わることも大切です。" },
+  INFJ: { nickname: "提唱者 - 理想を追う静かな先導者", desc: "深い洞察力と強い価値観を持ち、人や社会のために理想を描くタイプです。物静かながらも芯が強く、一度決めた目標には粘り強く取り組みます。完璧主義になりすぎないよう、適度に肩の力を抜くのがおすすめです。" },
+  INTJ: { nickname: "建築家 - 戦略的で独創的な計画者", desc: "長期的なビジョンを描き、論理的に戦略を組み立てるのが得意なタイプです。独立心が強く、自分の考えに自信を持って行動します。効率を重視するあまり、周囲との感情的なやり取りが苦手に感じることもあります。" },
+  ISTP: { nickname: "巨匠 - 冷静で器用な分析家", desc: "実践的で器用、状況を冷静に観察しながら最適な行動をとるタイプです。理屈よりも実際にやってみることで理解を深めます。自由でマイペースな性格のため、束縛されすぎる環境は苦手に感じやすいでしょう。" },
+  ISFP: { nickname: "冒険家 - 柔軟で芸術的な自由人", desc: "穏やかで優しく、自分の感性や美意識を大切にするタイプです。今この瞬間を楽しむことを重視し、柔軟に物事へ対応します。自己主張は控えめですが、内に秘めた信念はしっかりと持っています。" },
+  INFP: { nickname: "仲介者 - 理想主義的なロマンチスト", desc: "豊かな想像力と強い理想を持ち、自分の価値観に忠実に生きるタイプです。人の気持ちに敏感で、調和や誠実さを大切にします。理想と現実のギャップに悩みやすいですが、その感受性は創造性の源にもなります。" },
+  INTP: { nickname: "論理学者 - 好奇心旺盛な理論家", desc: "知的好奇心が強く、物事の仕組みや理論を探求するのが好きなタイプです。独自の視点でアイデアを発展させることに長けています。一方で、興味のないことへのモチベーション維持や、計画の実行は苦手な傾向があります。" },
+  ESTP: { nickname: "起業家 - エネルギッシュな行動派", desc: "行動力にあふれ、その場の状況に素早く対応できる現実主義者タイプです。新しい刺激や経験を求め、リスクを恐れずチャレンジします。瞬発力に優れる一方、長期計画はやや苦手な場合があります。" },
+  ESFP: { nickname: "エンターテイナー - 社交的なムードメーカー", desc: "明るく社交的で、周囲を楽しませることが大好きなタイプです。今を全力で楽しむ姿勢があり、人々に元気を与えます。感覚的に行動することが多いため、計画性を意識するとさらに力を発揮できます。" },
+  ENFP: { nickname: "運動家 - 情熱的で創造力豊かな自由人", desc: "好奇心とエネルギーにあふれ、新しいアイデアや人とのつながりを楽しむタイプです。発想力が豊かで周囲を巻き込む力があります。多くのことに興味が向きやすいため、優先順位をつけることが課題になることもあります。" },
+  ENTP: { nickname: "討論者 - 機知に富んだ挑戦者", desc: "知的な議論やアイデアの探求を楽しみ、新しい可能性に挑戦するタイプです。柔軟な発想力と弁の立つコミュニケーション力を持ちます。一方で、決まりきったルーティン作業には飽きやすい傾向があります。" },
+  ESTJ: { nickname: "幹部 - 効率を重んじる管理者", desc: "計画的で組織力に優れ、物事を着実に実行へ移すリーダータイプです。規律やルールを重視し、周囲をまとめる力があります。効率を求めるあまり、柔軟な対応や他者の感情への配慮が後回しになることもあります。" },
+  ESFJ: { nickname: "領事官 - 思いやりのある協力者", desc: "周囲との調和を大切にし、人をサポートすることに喜びを感じるタイプです。協調性が高く、グループの中で信頼される存在になります。他人の評価を気にしすぎないようにすることがバランスを保つコツです。" },
+  ENFJ: { nickname: "主人公 - カリスマ的な指導者", desc: "人の可能性を引き出し、周囲を前向きに導くのが得意なタイプです。共感力とリーダーシップを兼ね備え、多くの人から信頼を集めます。他人のために頑張りすぎて、自分自身のケアを忘れがちな面もあります。" },
+  ENTJ: { nickname: "指揮官 - 大胆な統率者", desc: "明確なビジョンを掲げ、周囲を巻き込みながら目標を達成していくリーダータイプです。決断力と統率力に優れ、効率的に物事を進めます。自信に満ちた姿勢の一方で、他者の意見にもう少し耳を傾けるとさらに信頼が深まります。" },
+};
+
+let current = 0;
+let answers = [];
+
+function startQuiz() {
+  questions = buildQuestions();
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  document.getElementById("start-card").classList.add("hidden");
+  document.getElementById("quiz-card").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById("progress-label").textContent = `質問 ${current + 1} / ${questions.length}`;
+  document.getElementById("progress-bar").style.width = `${((current + 1) / questions.length) * 100}%`;
+  document.getElementById("question-text").textContent = q.text;
+
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  choices.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.textContent = choice.label;
+    btn.onclick = () => selectAnswer(choice.value);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(value) {
+  answers[current] = value;
+  if (current === questions.length - 1) {
+    showResult();
+  } else {
+    current++;
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+  questions.forEach((q, i) => {
+    scores[q.dir] += answers[i];
+  });
+
+  const axes = [
+    { pair: "EI", left: "E", right: "I", leftLabel: "外向 (E)", rightLabel: "内向 (I)" },
+    { pair: "SN", left: "S", right: "N", leftLabel: "感覚 (S)", rightLabel: "直観 (N)" },
+    { pair: "TF", left: "T", right: "F", leftLabel: "思考 (T)", rightLabel: "感情 (F)" },
+    { pair: "JP", left: "J", right: "P", leftLabel: "判断 (J)", rightLabel: "知覚 (P)" },
+  ];
+
+  let resultCode = "";
+  const barsDiv = document.getElementById("result-bars");
+  barsDiv.innerHTML = "";
+
+  axes.forEach(axis => {
+    const left = scores[axis.left];
+    const right = scores[axis.right];
+    const total = left + right;
+    const leftPct = Math.round((left / total) * 100);
+    const rightPct = 100 - leftPct;
+    const winner = left >= right ? axis.left : axis.right;
+    resultCode += winner;
+
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `
+      <div class="bar-labels">
+        <span class="${winner === axis.left ? 'active' : ''}">${axis.leftLabel} ${leftPct}%</span>
+        <span class="${winner === axis.right ? 'active' : ''}">${axis.rightLabel} ${rightPct}%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${leftPct}%"></div>
+      </div>
+    `;
+    barsDiv.appendChild(row);
+  });
+
+  const info = typeInfo[resultCode];
+  document.getElementById("result-code").textContent = resultCode;
+  document.getElementById("result-nickname").textContent = info.nickname;
+  document.getElementById("result-desc").innerHTML = `<h3>あなたの特徴</h3><p>${info.desc}</p>`;
+
+  document.getElementById("quiz-card").classList.add("hidden");
+  document.getElementById("result-card").classList.remove("hidden");
+}
+
+function restartQuiz() {
+  document.getElementById("result-card").classList.add("hidden");
+  document.getElementById("start-card").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
